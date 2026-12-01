@@ -16,6 +16,7 @@
     "coach.html": ["coach", "js/coach.js"],
     "mypapers.html": ["mypapers", "js/mypapers.js"],
     "progress.html": ["progress", "js/progress.js"],
+    "dashboard.html": ["dashboard", "js/dashboard.js"],
     "mistakes.html": ["mistakes", "js/mistakes.js"],
     "bookmarks.html": ["bookmarks", "js/bookmarks.js"],
     "friends.html": ["friends", "js/friends.js"],

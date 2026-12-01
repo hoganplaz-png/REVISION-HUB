@@ -100,6 +100,7 @@ IB.page = function () {
   }
   fillTopics();
   if (IB.param("topic")) f.topic.value = IB.param("topic");
+  if (["new", "weak", "saved"].includes(IB.param("status"))) f.status.value = IB.param("status");
   f.paper.value = IB.param("paper") || "";
   fillUnits();
   if (IB.param("unit")) { f.unit.value = IB.param("unit"); if (f.unit.selectedIndex < 0) f.unit.value = ""; }

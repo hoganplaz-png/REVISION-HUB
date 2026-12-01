@@ -1128,6 +1128,7 @@ Reply with only a JSON object: {"questions": [{"q": "...", "marks": 4, "type": "
         ${link("coach.html", "Claude Coach", "coach")}
         ${link("mypapers.html", "Papers", "mypapers")}
         ${link("friends.html", "Friends", "friends")}
+        ${link("dashboard.html", "Dashboard", "dashboard")}
         ${link("progress.html", "Progress", "progress")}
         ${IB.config.ai ? link("aimark.html", "AI Marking", "aimark") + link("tutor.html", "AI Tutor", "tutor") : ""}
         <a href="#" class="nav-lvl" id="navLvl">SL / HL levels</a>
