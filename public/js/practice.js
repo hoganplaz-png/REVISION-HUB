@@ -9,6 +9,7 @@ IB.page = function () {
       <button data-mode="quiz" class="active">Unit quiz</button>
       <button data-mode="smart">Smart quiz (weak topics)</button>
       <button data-mode="mock">Mock exam paper</button>
+      <button data-mode="custom">Custom exam builder</button>
       <button data-mode="drill">Calculation drill</button>
     </div>
     <div id="setup"></div>
@@ -70,6 +71,7 @@ IB.page = function () {
     list.addEventListener("input", live);
     list.addEventListener("change", live);
 
+    const startedAt = Date.now();
     let timerH = null;
     if (minutes) {
       const end = Date.now() + minutes * 60000;
@@ -126,7 +128,7 @@ IB.page = function () {
       sum.innerHTML = `<div class="card" style="--c:${IB.subjects[subject].color}">
         <h2 style="margin-top:0">Result</h2>
         <div class="btn-row" style="gap:20px"><span class="score-ring">${got}/${totalMarks}</span><span class="stat-big">${pct}%</span>
-        <span title="Estimated IB grade - boundaries vary by session"><span class="grade">${grade}</span> <span class="small muted">estimated grade</span></span></div>
+        <span title="Estimated IB grade - boundaries vary by session"><span class="grade">${grade}</span> <span class="small muted">estimated grade</span></span><span class="pill">⏱ ${Math.max(1, Math.round((Date.now() - startedAt) / 60000))} min${minutes ? ` of ${minutes}` : ""}</span></div>
         <p class="small muted">${ai ? "Written answers were marked by the AI examiner." : "Written answers were marked by the built-in markscheme marker - check them against the markschemes below and adjust with self-marking if needed."} Grade estimates use typical recent boundaries and are a guide only.</p>
         <h3>By topic</h3>
         ${Object.entries(byTopic).map(([tid, v]) => { const t = IB.topic(tid); const p = IB.pct(v.sc, v.mx); return `<div class="mastery-row"><a href="notes.html?subject=${t.subject}&topic=${tid}">${IB.esc(t.code)} ${IB.esc(t.title)}</a><div class="bar"><span style="width:${p}%"></span></div><span class="small">${p}%</span></div>`; }).join("")}
@@ -260,6 +262,68 @@ IB.page = function () {
         }
         const minutes = +IB.qs("#mTimer").value ? Math.round(p.minutes * len) : 0;
         startRun({ title: `${s.short} mock - ${p.name}${len < 1 ? " (half)" : ""}`, subject: s.id, questions: qs, minutes, kind: "mock", paper: key });
+      };
+    },
+    custom() {
+      // Timed mock exam builder: choose subject, paper, topics, number of questions and time.
+      const sid = subParam || "econ";
+      setup.innerHTML = `<div class="card"><h2 style="margin-top:0">Custom exam builder</h2>
+        <p class="muted">Build your own timed exam from the question bank: pick the paper style and topics, set how many questions and how long you get. Markschemes stay hidden until you submit, then you get a score summary by topic.</p>
+        <div class="filters">${subjectSelect("cSub", sid)}<label class="field">Paper<select id="cPaper"></select></label>
+        <label class="field">Questions<select id="cN">${[5, 8, 10, 15, 20, 25, 30].map((n) => `<option ${n === 10 ? "selected" : ""}>${n}</option>`).join("")}</select></label>
+        <label class="field">Time<select id="cTime"><option value="auto">Suggested (by marks)</option><option value="15">15 min</option><option value="30">30 min</option><option value="45">45 min</option><option value="60">60 min</option><option value="90">90 min</option><option value="120">120 min</option><option value="0">No timer</option></select></label></div>
+        <p class="small muted" style="margin:14px 0 6px">Topics <button class="btn small" id="cAll">Select all</button> <button class="btn small" id="cNone">Clear</button></p>
+        <div id="cTopics" class="grid grid-3" style="gap:6px"></div>
+        <div id="cInfo" class="small muted" style="margin-top:12px"></div>
+        <div class="btn-row" style="margin-top:14px"><button class="btn primary" id="cStart">Start exam</button></div></div>`;
+      const cur = () => IB.subjects[IB.qs("#cSub").value];
+      const fillPaper = () => {
+        const s = cur();
+        IB.qs("#cPaper").innerHTML = `<option value="">Any paper</option>` + Object.entries(s.papers).map(([k, p]) => `<option value="${k}">${p.name}</option>`).join("");
+      };
+      const fillTopics = () => {
+        IB.qs("#cTopics").innerHTML = cur().topics.map((t) => `<label class="small" style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" value="${t.id}" ${!topicParam || topicParam === t.id ? "checked" : ""}><span><strong>${IB.esc(t.code)}</strong> ${IB.esc(t.title)}</span></label>`).join("");
+        info();
+      };
+      // Questions matching the chosen topics and paper (generated calc questions are added only to top up).
+      const candidates = () => {
+        const s = cur(), key = IB.qs("#cPaper").value;
+        const ids = IB.qsa("#cTopics input:checked").map((i) => i.value);
+        const paperMatch = (q) => !key || q.paper === key || (key === "P2" && s.id === "chem" && q.paper === "P1B") || (key === "P1A" && q.type === "mcq");
+        return { ids, pool: IB.allQuestions(s.id).filter((q) => ids.includes(q.topic) && paperMatch(q) && (!q.derived || q.sec === "calc")) };
+      };
+      function info() {
+        const { ids, pool } = candidates();
+        IB.qs("#cInfo").textContent = ids.length ? `${pool.length} questions available in ${ids.length} topic${ids.length > 1 ? "s" : ""}${pool.length < +IB.qs("#cN").value ? " - fewer than requested, so the exam will be shorter" : ""}.` : "Pick at least one topic.";
+      }
+      fillPaper();
+      fillTopics();
+      IB.qs("#cSub").onchange = () => { fillPaper(); fillTopics(); };
+      IB.qs("#cPaper").onchange = info;
+      IB.qs("#cN").onchange = info;
+      IB.qs("#cTopics").addEventListener("change", info);
+      IB.qs("#cAll").onclick = () => { IB.qsa("#cTopics input").forEach((i) => (i.checked = true)); info(); };
+      IB.qs("#cNone").onclick = () => { IB.qsa("#cTopics input").forEach((i) => (i.checked = false)); info(); };
+      IB.qs("#cStart").onclick = () => {
+        const s = cur(), key = IB.qs("#cPaper").value, n = +IB.qs("#cN").value;
+        const { ids, pool } = candidates();
+        if (!ids.length) return IB.toast("Pick at least one topic.");
+        if (!pool.length) return IB.toast("No questions for that paper and topics - try 'Any paper'.");
+        // Spread questions across the chosen topics, then fill the rest at random.
+        const byTopic = {};
+        IB.shuffle(pool).forEach((q) => (byTopic[q.topic] = byTopic[q.topic] || []).push(q));
+        const lists = IB.shuffle(Object.values(byTopic));
+        const qs = [];
+        while (qs.length < n && lists.some((l) => l.length)) lists.forEach((l) => { if (l.length && qs.length < n) qs.push(l.shift()); });
+        const marks = qs.reduce((t, q) => t + q.marks, 0);
+        const p = key && s.papers[key];
+        const perMark = p ? p.minutes / p.marks : 1.2; // real-exam pace for that paper, else 1.2 min per mark
+        const t = IB.qs("#cTime").value;
+        const minutes = t === "auto" ? Math.max(5, Math.round(marks * perMark)) : +t;
+        // MCQs first, extended responses last, like a real paper.
+        const rank = (q) => (q.type === "mcq" ? 0 : q.type === "extended" ? 2 : 1);
+        qs.sort((a, b) => rank(a) - rank(b));
+        startRun({ title: `${s.short} custom exam - ${ids.length === 1 ? IB.topic(ids[0]).title : ids.length + " topics"}`, subject: s.id, questions: qs, minutes, kind: "mock", paper: key || null });
       };
     },
     drill() {
