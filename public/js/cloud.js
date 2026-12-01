@@ -40,6 +40,8 @@
     out.flags = Object.assign({}, a.flags, b.flags);
     out.bookmarks = Object.assign({}, a.bookmarks);
     Object.entries(b.bookmarks || {}).forEach(([k, v]) => { const p = out.bookmarks[k]; if (!p || (v.up || 0) >= (p.up || 0)) out.bookmarks[k] = v; });
+    out.cards = Object.assign({}, a.cards);
+    Object.entries(b.cards || {}).forEach(([k, v]) => { const p = out.cards[k]; if (!p || (v.up || 0) >= (p.up || 0)) out.cards[k] = v; });
     const ex = new Map();
     (a.exams || []).concat(b.exams || []).forEach((e) => ex.set(`${e.at}|${e.title}`, e));
     out.exams = Array.from(ex.values()).sort((x, y) => x.at - y.at);
