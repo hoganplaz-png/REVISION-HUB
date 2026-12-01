@@ -1121,6 +1121,7 @@ Reply with only a JSON object: {"questions": [{"q": "...", "marks": 4, "type": "
         ${link("notes.html", "Notes", "notes")}
         ${link("questionbank.html", "Questions", "bank")}
         ${link("practice.html", "Quizzes", "practice")}
+        ${link("cards.html", "Flashcards", "cards")}
         ${link("mistakes.html", "Mistakes", "mistakes")}
         ${link("bookmarks.html", "Bookmarks", "bookmarks")}
         ${link("skills.html", "Skills", "skills")}

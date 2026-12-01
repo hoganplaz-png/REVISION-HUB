@@ -1,0 +1,32 @@
+/* Flashcards page (js/cards.js). Reuses the site's tokens so it matches light and dark mode. */
+.fc-bar { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; }
+.fc-start { text-align: center; padding: 26px 18px; }
+.fc-go { min-height: 52px; font-size: 1.1rem; padding: 0 32px; }
+.fc-top { display: flex; align-items: center; gap: 12px; margin: 14px 0; }
+.fc-prog { flex: 1; height: 8px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
+.fc-prog span { display: block; height: 100%; background: var(--primary); border-radius: 99px; transition: width .25s; }
+.fc-card { min-height: 280px; display: flex; flex-direction: column; justify-content: center; gap: 16px; padding: 22px 20px; border-top: 6px solid var(--c, var(--primary)); cursor: pointer; text-align: center; }
+.fc-card.flipped { cursor: default; }
+.fc-front { font: 800 1.55rem/1.25 "Bricolage Grotesque", sans-serif; overflow-wrap: anywhere; }
+.fc-back { font-size: 1.08rem; line-height: 1.5; padding-top: 14px; border-top: 1.5px dashed var(--border); text-align: left; overflow-wrap: anywhere; animation: fcIn .2s ease-out; }
+.fc-meta { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; align-items: center; }
+@keyframes fcIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.fc-rate { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 14px; }
+.fc-rate.one { grid-template-columns: 1fr; }
+.fc-flip { width: 100%; min-height: 56px; font-size: 1.1rem; }
+.fc-b { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 64px; border-radius: 14px; border: 1.5px solid var(--border); background: var(--surface); color: var(--text); font: inherit; cursor: pointer; }
+.fc-b b { font-size: 1rem; }
+.fc-b span { font-size: .78rem; color: var(--muted); }
+.fc-b.again { background: var(--bad-soft); color: var(--bad-ink); border-color: transparent; }
+.fc-b.hard { background: var(--warn-soft); color: var(--warn-ink); border-color: transparent; }
+.fc-b.good { background: var(--good-soft); color: var(--good-ink); border-color: transparent; }
+.fc-b.easy { background: var(--primary-soft, var(--surface-2)); color: var(--text); border-color: transparent; }
+.fc-b.again span, .fc-b.hard span, .fc-b.good span { color: inherit; opacity: .85; }
+.fc-keys { text-align: center; }
+@media (max-width: 640px) {
+  .fc-front { font-size: 1.35rem; }
+  .fc-card { min-height: 240px; }
+  .fc-keys { display: none; }
+  .fc-rate { gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) { .fc-back { animation: none; } .fc-prog span { transition: none; } }

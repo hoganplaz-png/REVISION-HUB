@@ -10,7 +10,7 @@ ctx.window = ctx;
 ctx.document = { addEventListener() {}, documentElement: { dataset: {} } };
 ctx.localStorage = { getItem: () => null, setItem() {} };
 vm.createContext(ctx);
-for (const f of ["app.js", "data/econ.js", "data/chem.js", "data/geo.js", "data/math.js", "data/bio.js", "data/engb.js", "data/chia.js", "data/econ-plus.js", "data/chem-plus.js", "data/geo-plus.js", "data/math-plus.js", "data/bio-plus.js", "data/engb-plus.js", "data/chia-plus.js", "data/econ-bank.js", "data/chem-bank.js", "data/geo-bank.js", "data/geo-essays.js", "data/math-bank.js", "data/bio-bank.js", "data/engb-bank.js", "data/chia-bank.js", "data/phys.js", "data/phys2.js", "data/phys-bank.js", "data/econ-hl.js", "data/chem-hl.js", "data/math-hl.js", "data/bio-hl.js", "data/geo-hl.js", "data/hl-bank.js", "data/frameworks.js", "examframes.js", ...fs.readdirSync(path.join(root, "data/frames")).filter((f) => f.endsWith(".js")).sort().map((f) => "data/frames/" + f), "data/yue.js", "fastnotes.js", "data/cases/econ.js", "data/cases/econ-micro.js", "data/cases/econ-macro.js", "data/cases/chia.js", ...fs.readdirSync(path.join(root, "data/fast")).filter((f) => f.endsWith(".js")).sort().map((f) => "data/fast/" + f), "data/markdb.js", "data/econ-diagrams.js", "data/econ-essays.js", "data/drill/geo.js", "data/drill/geo-2.js", "data/drill/geo-3.js", "data/drill/geo-4.js", "data/drill/econ.js", "data/drill/econ-2.js", "data/drill/econ-3.js", "data/drill/econ-4.js", "data/drill/chem.js", "data/drill/chem-2.js", "data/drill/chem-3.js", "data/drill/chem-4.js", "data/drill/phys.js", "data/drill/phys-2.js", "data/drill/phys-3.js", "data/drill/phys-4.js", "data/drill/math.js", "data/drill/math-2.js", "data/drill/math-3.js", "data/drill/math-4.js", "data/drill/bio.js", "data/drill/bio-2.js", "data/drill/bio-3.js", "data/drill/bio-4.js", "data/drill/engb.js", "data/drill/engb-2.js", "data/drill/engb-3.js", "data/drill/engb-4.js", "data/drill/chia.js", "data/drill/chia-2.js", "data/drill/chia-3.js", "data/drill/chia-4.js", "marker.js", "game.js", "generators.js", "bankbuild.js", "data/dupes.js", "plot.js", "data/math-pp.js"]) {
+for (const f of ["app.js", "data/econ.js", "data/chem.js", "data/geo.js", "data/math.js", "data/bio.js", "data/engb.js", "data/chia.js", "data/econ-plus.js", "data/chem-plus.js", "data/geo-plus.js", "data/math-plus.js", "data/bio-plus.js", "data/engb-plus.js", "data/chia-plus.js", "data/econ-bank.js", "data/chem-bank.js", "data/geo-bank.js", "data/geo-essays.js", "data/math-bank.js", "data/bio-bank.js", "data/engb-bank.js", "data/chia-bank.js", "data/phys.js", "data/phys2.js", "data/phys-bank.js", "data/econ-hl.js", "data/chem-hl.js", "data/math-hl.js", "data/bio-hl.js", "data/geo-hl.js", "data/hl-bank.js", "data/frameworks.js", "examframes.js", ...fs.readdirSync(path.join(root, "data/frames")).filter((f) => f.endsWith(".js")).sort().map((f) => "data/frames/" + f), "data/yue.js", "fastnotes.js", "data/cases/econ.js", "data/cases/econ-micro.js", "data/cases/econ-macro.js", "data/cases/chia.js", ...fs.readdirSync(path.join(root, "data/fast")).filter((f) => f.endsWith(".js")).sort().map((f) => "data/fast/" + f), "data/markdb.js", "data/econ-diagrams.js", "data/econ-essays.js", "data/drill/geo.js", "data/drill/geo-2.js", "data/drill/geo-3.js", "data/drill/geo-4.js", "data/drill/econ.js", "data/drill/econ-2.js", "data/drill/econ-3.js", "data/drill/econ-4.js", "data/drill/chem.js", "data/drill/chem-2.js", "data/drill/chem-3.js", "data/drill/chem-4.js", "data/drill/phys.js", "data/drill/phys-2.js", "data/drill/phys-3.js", "data/drill/phys-4.js", "data/drill/math.js", "data/drill/math-2.js", "data/drill/math-3.js", "data/drill/math-4.js", "data/drill/bio.js", "data/drill/bio-2.js", "data/drill/bio-3.js", "data/drill/bio-4.js", "data/drill/engb.js", "data/drill/engb-2.js", "data/drill/engb-3.js", "data/drill/engb-4.js", "data/drill/chia.js", "data/drill/chia-2.js", "data/drill/chia-3.js", "data/drill/chia-4.js", "marker.js", "game.js", "generators.js", "bankbuild.js", "data/dupes.js", "plot.js", "data/math-pp.js", "cards.js"]) {
   vm.runInContext(fs.readFileSync(path.join(root, f), "utf8"), ctx, { filename: f });
 }
 const IB = ctx.IB;
@@ -223,6 +223,20 @@ for (const [sid, list] of Object.entries(known)) {
   if (lost.length) errors.push(`${sid}: ${lost.length} question id(s) disappeared, e.g. ${lost.slice(0, 5).join(", ")} (keep the old id with id: "...")`);
 }
 
+// flashcards: built from topic key terms, scheduling must always move forward
+{
+  const cards = IB.cards.all();
+  if (cards.length < 100) errors.push(`flashcards: only ${cards.length} cards built`);
+  const cid = new Set();
+  cards.forEach((c) => { if (cid.has(c.id)) errors.push(`duplicate flashcard ${c.id}`); cid.add(c.id); });
+  let st = null;
+  for (const g of [2, 2, 2, 3, 1, 0, 2]) {
+    const n = IB.cards.next(st, g, 100);
+    if (!(n.due >= 100) || (g > 0 && n.i < 1) || n.e < 1.3) errors.push(`flashcard scheduling broke at grade ${g}`);
+    st = n;
+  }
+  console.log(`${cards.length} flashcards`);
+}
 console.log(`${IB.subjectList().length} subjects, ${IB.subjectList().reduce((n, s) => n + s.allTopics.length, 0)} topics, ${total} bank questions, ${IB.generatorTopics().length} generator topics (${gens} samples checked)`);
 for (const s of IB.subjectList()) console.log(`  ${s.name}: ${s.allTopics.length} topics, ${IB.allQuestions(s.id).length} questions`);
 if (errors.length) {
