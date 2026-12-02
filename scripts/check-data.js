@@ -21,6 +21,16 @@ let total = 0;
 for (const s of IB.subjectList()) {
   for (const t of s.allTopics) {
     if (!t.concepts?.length) errors.push(`${t.id}: no concepts`);
+    // the same note must not appear twice in one topic (e.g. a base entry and an extras file both adding it)
+    const norm = (x) => String(x).replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim().toLowerCase();
+    for (const [kind, arr, key] of [["concept", t.concepts, (c) => c.h], ["formula", t.formulas, (f) => f], ["term", t.terms, (x) => x[0]], ["method", t.methods, (m) => m], ["trap", t.traps, (m) => m], ["tip", t.tips, (m) => m]]) {
+      const seen = new Set();
+      for (const x of arr || []) {
+        const k = norm(key(x));
+        if (seen.has(k)) errors.push(`${t.id}: duplicate ${kind} "${k.slice(0, 50)}"`);
+        seen.add(k);
+      }
+    }
     for (const q of t.questions) {
       total++;
       if (ids.has(q.id)) errors.push(`duplicate id ${q.id}`);

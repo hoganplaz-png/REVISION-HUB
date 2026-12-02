@@ -69,7 +69,7 @@
         diagrams: [sd("Inelastic demand: a big price rise, a small fall in Q", { lines: [{ from: [3, 9.5], to: [5, 0.5], label: "D (inelastic)" }, { from: [0, 3], to: [4.45, 3], dash: true, color: "muted", label: "P₁", labelAt: "start" }, { from: [0, 7], to: [3.55, 7], dash: true, color: "muted", label: "P₂", labelAt: "start" }] })],
       },
       "econ-5b": {
-        formulas: ["\\(PES = \\frac{\\%\\Delta Q_s}{\\%\\Delta P}\\)", "\\(PES = \\frac{\\%\\Delta Q_s}{\\%\\Delta P}\\)", "\\(\\%\\Delta = \\frac{new - old}{old}\\times 100\\)"],
+        formulas: ["\\(PES = \\frac{\\%\\Delta Q_s}{\\%\\Delta P}\\)", "\\(\\%\\Delta = \\frac{new - old}{old}\\times 100\\)"],
         methods: ["<strong>Primary commodities:</strong> low PED + low PES → large price swings from small shifts.", "<strong>PES determinants (時存閒流):</strong> time period, stocks of finished goods, spare capacity, mobility of factors - name one and link it to how fast output can change."],
         traps: ["Calling PES negative - quantity supplied normally moves in the same direction as price.", "Saying a steep supply line through the origin is inelastic - every straight line through the origin has PES = 1."],
         tips: ["Link PES to housing (inelastic, so prices rise when demand rises), commodity price volatility and the long run vs the short run."],
